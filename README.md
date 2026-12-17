@@ -6,14 +6,13 @@ MicCheck is a local transcription and recording worker for X Spaces. It runs ins
 
 Use a **Debian 13 x86-64 (`amd64`)** Grok Bot computer. The desktop app needs a graphical session. For terminal-only work, use the same installed launcher in CLI mode.
 
-[Download MicCheck 1.7.0-4](https://github.com/RealJD2020/MicCheck-for-Grok-Bot/releases/download/v1.7.0-4/MicCheck-1.7.0-4-debian13-amd64.deb) · [SHA-256 checksum](https://github.com/RealJD2020/MicCheck-for-Grok-Bot/releases/download/v1.7.0-4/MicCheck-1.7.0-4-debian13-amd64.deb.sha256)
+[Download MicCheck 1.7.0-4](https://github.com/RealJD2020/MicCheck-for-Grok-Bot/releases/download/v1.7.0-4/MicCheck-1.7.0-4-debian13-amd64.deb) · [Google Drive mirror](https://drive.google.com/file/d/1N3z6dPsSZQgc-EmcoQgAiKSCvKEGh2EH/view?usp=sharing)
 
 Run these commands inside the Grok Bot computer. Only the installation command uses `sudo`.
 
 ```bash
 curl -fLO "https://github.com/RealJD2020/MicCheck-for-Grok-Bot/releases/download/v1.7.0-4/MicCheck-1.7.0-4-debian13-amd64.deb"
-curl -fLO "https://github.com/RealJD2020/MicCheck-for-Grok-Bot/releases/download/v1.7.0-4/MicCheck-1.7.0-4-debian13-amd64.deb.sha256"
-sha256sum -c "MicCheck-1.7.0-4-debian13-amd64.deb.sha256"
+printf '%s  %s\n' '505710ed439a28add3369d8384ea795f960fccc6d87428af71b95d9e8eba5aca' 'MicCheck-1.7.0-4-debian13-amd64.deb' | sha256sum -c -
 sudo apt install "./MicCheck-1.7.0-4-debian13-amd64.deb"
 ```
 
