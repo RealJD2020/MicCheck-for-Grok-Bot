@@ -1,6 +1,15 @@
 # MicCheck for Grok Bot
 
-MicCheck is a local transcription and recording worker for X Spaces. It runs inside a Grok Bot computer and handles continuous audio capture, speech recognition, and optional speaker tracking. That leaves the bot free to work with the resulting transcript, timestamps, and clips without listening to and processing the full stream itself.
+MicCheck is a local recording and transcription worker for **X Spaces and X live video broadcasts**. It handles continuous audio/video capture and local Whisper transcription, then hands your Grok Bot a compact, timestamped transcript and a **Handoff ZIP** instead of hours of raw media. The bot reads the text, jumps straight to exact timestamps, and turns real streams into high-quality, non-slop highlights, even while the stream is still live, with far less time and token usage.
+
+## Two ways to run it
+
+| | Your Mac/PC + remote MCP connector | Directly on a Grok Bot computer |
+| --- | --- | --- |
+| **Best for** | Long or high-res streams | Quick sessions, visual setup, and pairing |
+| **How it works** | MicCheck runs on your own machine; the bot connects to it through the MicCheck MCP connector to read live transcripts and pull Handoff ZIPs remotely. | MicCheck runs inside the bot's computer, in the Desktop GUI or in CLI mode. |
+| **Why pick it** | Can run bigger Whisper models such as `large-v3-turbo`, captures with zero gaps, and isn't affected by VM desktop idle timeouts. | Nothing extra to set up beyond installing the `.deb`. |
+| **Tip** | Keep the host awake for the whole stream. | Use **CLI mode** for long unattended streams so an idle virtual desktop display doesn't close the GUI. Use the **Desktop GUI** for quick visual setup, model downloads, and pairing. |
 
 ## Download and install
 
@@ -13,14 +22,54 @@ Run these commands inside the Grok Bot computer. Only the installation command u
 ```bash
 curl -fLO "https://github.com/RealJD2020/MicCheck-for-Grok-Bot/releases/download/v1.7.0-4/MicCheck-1.7.0-4-debian13-amd64.deb"
 printf '%s  %s\n' '505710ed439a28add3369d8384ea795f960fccc6d87428af71b95d9e8eba5aca' 'MicCheck-1.7.0-4-debian13-amd64.deb' | sha256sum -c -
-sudo apt install "./MicCheck-1.7.0-4-debian13-amd64.deb"
+sudo apt-get update && sudo apt install "./MicCheck-1.7.0-4-debian13-amd64.deb"
 ```
+
+Running `apt-get update` first lets `apt` resolve dependencies such as `libopenh264-8` on a fresh computer.
+
+## What's inside a Handoff ZIP
+
+```text
+handoff.zip
+├── video.mp4        # recorded broadcast video (MP4); may arrive as video/part-001.mp4, part-002.mp4, …
+├── audio.wav        # full mono recording on the capture timeline
+├── segments.json    # timed transcript rows with start_s / end_s clip intervals
+├── handoff.json     # word-level timings
+├── transcript.txt   # readable transcript
+├── captions.srt     # grouped timed captions (also captions.vtt)
+├── manifest.json    # title, source URL, file inventory, and capture timeline
+└── README.md        # instructions for cutting clips and adding captions from this pack
+```
+
+Because the transcript and timestamps are plain text and JSON, the bot can plan clips by reading them first, pick the best moments, and cut straight to those exact timestamps in the video without processing hours of raw footage. `handoff.json` holds the word timings that make word-by-word animated captions possible.
+
+## Copy-paste prompts for Grok Bot
+
+**Watch a live stream for highlights**
+
+```text
+Every 5 minutes while this stream is live, check the MicCheck transcript for new content and log any clippable moments with their start/end timestamps and a one-line reason. Don't cut anything yet.
+```
+
+**Cut captioned clips**
+
+```text
+Here's a MicCheck handoff: <link>. Pick the two strongest moments, cut captioned MP4 clips with the original audio, and correct any obvious transcription errors (names, slang, dropped words).
+```
+
+**Creative edits**
+
+```text
+In the <topic> clip, when the speaker mentions <topic>, cut to a few relevant screenshots with slow Ken Burns zooms, then return to them. Use TikTok-style word-by-word highlight captions throughout.
+```
+
+**Delegate across bots:** you can split the work, for example one bot records and monitors the stream for highlights while another cuts clips or drafts X posts from the handoff.
 
 ## Desktop app
 
 1. Open **MicCheck** from the application menu.
 2. Use **Models → Download from Hugging Face…** to download a Whisper model if the computer has none. Start with **Whisper Base** on a CPU VM.
-3. Paste an X Space URL and choose **Start live**. To transcribe a recording, choose **Open audio…** and **Start replay**.
+3. Paste an X Space or X broadcast URL and choose **Start live**. To transcribe a recording, choose **Open audio…** and **Start replay**.
 4. Turn on **Speaker Aware** for acoustic speaker labels and **Record** if you want the captured audio for clipping. Keep **Auto** selected for inference unless you need to force CPU.
 5. Click **Stop** and wait for **Finished**. Use **Export** for TXT, JSON or review clips, or **Handoff ZIP** for a recorded session. The handoff includes audio, timed transcript data, and a manifest for downstream work.
 
@@ -33,7 +82,7 @@ Run the installed launcher with `--help` for the option list. Use a separate `--
 ```bash
 /opt/miccheck/bin/MicCheck --help
 
-# Record and transcribe a live Space for 10 minutes.
+# Record and transcribe a live Space or broadcast for 10 minutes.
 /opt/miccheck/bin/MicCheck \
   --source 'https://x.com/i/spaces/SPACE_ID' \
   --hf-model base --speaker-aware --stop-after 600 \
@@ -47,7 +96,7 @@ Run the installed launcher with `--help` for the option list. Use a separate `--
 
 | Option | Behavior |
 | --- | --- |
-| `--source URL` or `--replay AUDIO` | Choose a live Space or a local recording. |
+| `--source URL` or `--replay AUDIO` | Choose a live Space or broadcast, or a local recording. |
 | `--hf-model NAME_OR_URL` or `--model PATH` | Select a public Hugging Face model or installed Whisper model file. Omit both to use an installed model. |
 | `--speaker-aware` | Enable acoustic speaker tracking. Account labels on live Spaces depend on available attribution evidence. |
 | `--cpu` | Force CPU inference. The default automatically chooses a backend. |
@@ -58,3 +107,10 @@ Run the installed launcher with `--help` for the option list. Use a separate `--
 | `--export-dir DIRECTORY` | Write transcript and session artifacts to this directory. |
 
 A completed CLI session writes `transcript.txt`, `transcript.json`, `review.zip`, and `diagnostics.json`. Recording is on by default in CLI mode and adds `recording.wav` and `handoff.zip`.
+
+## Quick gotchas
+
+- Run `sudo apt-get update` before `sudo apt install` so dependencies install cleanly on a fresh computer.
+- On a solo stream, tell your bot to ignore speaker labels; acoustic labels can split one voice into several.
+- For multi-hour streams, use CLI mode or the remote MCP setup rather than the GUI on a virtual desktop.
+- Do a quick privacy pass before clipping: check for personal details, private info, or off-the-record moments.
