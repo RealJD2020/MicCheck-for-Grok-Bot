@@ -2,6 +2,10 @@
 
 MicCheck is a local recording and transcription worker for **X Spaces and X live video broadcasts**. It handles continuous audio/video capture and local Whisper transcription, then hands your Grok Bot a compact, timestamped transcript and a **Handoff ZIP** instead of hours of raw media. The bot reads the text, jumps straight to exact timestamps, and turns real streams into high-quality, non-slop highlights, even while the stream is still live, with far less time and token usage.
 
+[![Watch a 34-second clip cut live from a 3+ hour X broadcast](docs/demo-clip-thumb.jpg)](https://x.com/jd_2020/status/2134187035779109282)
+
+*Watch the 34-second clip on X — cut from a live 3+ hour broadcast with Ken Burns B-roll and word-by-word captions ([view post](https://x.com/jd_2020/status/2134187035779109282)).*
+
 ## Two ways to use it
 
 | | 1. Run it on your own machine, connect bots via MCP | 2. Give it to a Grok Bot to run on its computer |
