@@ -2,22 +2,22 @@
 
 MicCheck is a local recording and transcription worker for **X Spaces and X live video broadcasts**. It handles continuous audio/video capture and local Whisper transcription, then hands your Grok Bot a compact, timestamped transcript and a **Handoff ZIP** instead of hours of raw media. The bot reads the text, jumps straight to exact timestamps, and turns real streams into high-quality, non-slop highlights, even while the stream is still live, with far less time and token usage.
 
-## Two ways to run it
+## Two ways to use it
 
-| | Your Mac/PC + remote MCP connector | Directly on a Grok Bot computer |
+| | 1. Run it on your own machine, connect bots via MCP | 2. Give it to a Grok Bot to run on its computer |
 | --- | --- | --- |
-| **Best for** | Long or high-res streams | Quick sessions, visual setup, and pairing |
-| **How it works** | MicCheck runs on your own machine; the bot connects to it through the MicCheck MCP connector to read live transcripts and pull Handoff ZIPs remotely. | MicCheck runs inside the bot's computer, in the Desktop GUI or in CLI mode. |
-| **Why pick it** | Can run bigger Whisper models such as `large-v3-turbo`, captures with zero gaps, and isn't affected by VM desktop idle timeouts. | Nothing extra to set up beyond installing the `.deb`. |
-| **Tip** | Keep the host awake for the whole stream. | Use **CLI mode** for long unattended streams so an idle virtual desktop display doesn't close the GUI. Use the **Desktop GUI** for quick visual setup, model downloads, and pairing. |
+| **How it works** | Install MicCheck locally on your own computer and connect one or more bots through its built-in MCP connector. The bots drive your local MicCheck directly: start and stop capture, read live transcripts, and export Handoff ZIPs. | Point your bot at this Debian build and let it install and run MicCheck itself on its own computer, in CLI mode or the desktop app. The bot produces its own transcripts and Handoff ZIPs natively, so no manual handoff sharing is needed. |
+| **Tip** | Keep your computer awake for the whole stream. | Use **CLI mode** for long unattended streams so an idle virtual desktop display doesn't close the GUI. Use the **Desktop GUI** for quick visual setup, model downloads, and pairing. |
+
+**The MCP server is built in out of the box**, whichever machine runs MicCheck. Connect and delegate multiple bots to it either way.
 
 ## Download and install
 
-Use a **Debian 13 x86-64 (`amd64`)** Grok Bot computer. The desktop app needs a graphical session. For terminal-only work, use the same installed launcher in CLI mode.
+Use a **Debian 13 x86-64 (`amd64`)** computer: your own machine, or a Grok Bot computer. The desktop app needs a graphical session. For terminal-only work, use the same installed launcher in CLI mode.
 
 [Download MicCheck 1.7.0-4](https://github.com/RealJD2020/MicCheck-for-Grok-Bot/releases/download/v1.7.0-4/MicCheck-1.7.0-4-debian13-amd64.deb) · [Google Drive mirror](https://drive.google.com/file/d/1N3z6dPsSZQgc-EmcoQgAiKSCvKEGh2EH/view?usp=sharing)
 
-Run these commands inside the Grok Bot computer. Only the installation command uses `sudo`.
+Run these commands on the computer that will run MicCheck. Only the installation command uses `sudo`.
 
 ```bash
 curl -fLO "https://github.com/RealJD2020/MicCheck-for-Grok-Bot/releases/download/v1.7.0-4/MicCheck-1.7.0-4-debian13-amd64.deb"
@@ -54,7 +54,7 @@ Every 5 minutes while this stream is live, check the MicCheck transcript for new
 **Cut captioned clips**
 
 ```text
-Here's a MicCheck handoff: <link>. Pick the two strongest moments, cut captioned MP4 clips with the original audio, and correct any obvious transcription errors (names, slang, dropped words).
+From the MicCheck session handoff, pick the two strongest moments, cut captioned MP4 clips with the original audio, and correct any obvious transcription errors (names, slang, dropped words).
 ```
 
 **Creative edits**
@@ -63,7 +63,7 @@ Here's a MicCheck handoff: <link>. Pick the two strongest moments, cut captioned
 In the <topic> clip, when the speaker mentions <topic>, cut to a few relevant screenshots with slow Ken Burns zooms, then return to them. Use TikTok-style word-by-word highlight captions throughout.
 ```
 
-**Delegate across bots:** you can split the work, for example one bot records and monitors the stream for highlights while another cuts clips or drafts X posts from the handoff.
+**Delegate across bots:** you can split the work, for example one bot records and monitors the stream for highlights while another cuts clips or drafts X posts from the session handoff.
 
 ## Desktop app
 
@@ -112,5 +112,5 @@ A completed CLI session writes `transcript.txt`, `transcript.json`, `review.zip`
 
 - Run `sudo apt-get update` before `sudo apt install` so dependencies install cleanly on a fresh computer.
 - On a solo stream, tell your bot to ignore speaker labels; acoustic labels can split one voice into several.
-- For multi-hour streams, use CLI mode or the remote MCP setup rather than the GUI on a virtual desktop.
+- For multi-hour streams on a Grok Bot computer, use CLI mode rather than the GUI on a virtual desktop.
 - Do a quick privacy pass before clipping: check for personal details, private info, or off-the-record moments.
